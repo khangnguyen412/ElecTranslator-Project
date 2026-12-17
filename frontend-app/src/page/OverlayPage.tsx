@@ -8,7 +8,7 @@ import { CopyOutlined, CloseOutlined } from '@ant-design/icons';
 
 const { Title, Paragraph, Text } = Typography;
 
-const Overlay: React.FC = () => {
+const OverlayPage: React.FC = () => {
     const [data, setData] = useState<{ title: string; body: Array<{ text: string; type?: 'source' | 'translated' | 'error' }> } | null>(null);
     const [copied, setCopied] = useState(false);
 
@@ -19,11 +19,14 @@ const Overlay: React.FC = () => {
         window.electronAPI.overlay.onDisplay((newData) => { setData(newData) });
     }, []);
 
-    const handleCopy = () => {
+    const handleCopy = async () => {
         const text = data?.body.filter(item => item.type === 'translated').map(item => item.text).join('\n');
         if (!text) return;
-        navigator.clipboard.writeText(text);
+        await window.electronAPI.clipboard.copy(text);
         setCopied(true);
+        setTimeout(() => {
+            setCopied(false);
+        }, 2000);
     };
 
     const handleClose = () => {
@@ -62,7 +65,7 @@ const Overlay: React.FC = () => {
                     {!isError && (
                         <Space style={{ marginTop: 16 }}>
                             <Button type="primary" icon={<CopyOutlined />} onClick={handleCopy}>Copy</Button>
-                            {copied && <Text type="secondary" style={{ marginLeft: 8 }}>Copy result to clipboard!</Text>}
+                            {copied && <Text style={{ marginLeft: 8, color: '#fff', fontSize: 12 }}>Copy result to clipboard!</Text>}
                         </Space>
                     )}
                 </Card>
@@ -71,4 +74,4 @@ const Overlay: React.FC = () => {
     );
 };
 
-export default Overlay;
+export default OverlayPage;

@@ -2,9 +2,11 @@
 import { useState, useCallback } from 'react';
 
 /**
- * Antd
+ * Hook
  */
-import { message } from 'antd';
+import { useNotice } from './useNotice';
+import type { Notice } from '@/hook/useNotice';
+
 
 /**
  * Service
@@ -39,6 +41,9 @@ interface UseTranslationSettings {
     // Action
     loadSettings: () => Promise<void>;
     saveSettings: () => Promise<void>;
+
+    notice: Notice | null;
+    dismissNotice: () => void;
 }
 
 export const useTranslationSettings = (): UseTranslationSettings => {
@@ -48,6 +53,7 @@ export const useTranslationSettings = (): UseTranslationSettings => {
     const [defaultOcrLanguage, setDefaultOcrLanguage] = useState<string>('');
     const [defaultSourceLanguage, setDefaultSourceLanguage] = useState<string | undefined>(undefined);
     const [defaultTargetLanguage, setDefaultTargetLanguage] = useState<string | undefined>(undefined);
+    const { notice, dismissNotice, showNotice } = useNotice();
 
     /** Open settings popup */
     const openSettings = useCallback(() => {
@@ -57,6 +63,7 @@ export const useTranslationSettings = (): UseTranslationSettings => {
     /** Close settings popup */
     const closeSettings = useCallback(() => {
         setSettingsPopupVisible(false);
+        dismissNotice();
     }, []);
 
     /** Load settings */
@@ -69,7 +76,7 @@ export const useTranslationSettings = (): UseTranslationSettings => {
             setDefaultSourceLanguage(setting.default_source_language);
             setDefaultTargetLanguage(setting.default_target_language);
         } catch (error: any) {
-            message.error(`Load fail: ${String(error)}`);
+            showNotice({ type: 'error', title: `Load settings fail: ${String(error)}` });
         }
     }, []);
 
@@ -78,7 +85,7 @@ export const useTranslationSettings = (): UseTranslationSettings => {
         try {
             // Validation 1: No provider exists at all → block save
             if (!providers || providers.length === 0) {
-                message.error('Please add providers first');
+                showNotice({ type: 'error', title: 'Please add providers first' });
                 return;
             }
 
@@ -88,7 +95,7 @@ export const useTranslationSettings = (): UseTranslationSettings => {
             if (!effectiveDefaultProviderId && providers.length > 0) {
                 effectiveDefaultProviderId = providers[0].id;
                 setDefaultProviderId(effectiveDefaultProviderId);
-                message.info(`No default provider selected. Auto-selecting ${effectiveDefaultProviderId}.`);
+                showNotice({ type: 'info', title: `No default provider selected. Auto-selecting ${effectiveDefaultProviderId}.` });
                 autoSelect = true;
             }
 
@@ -96,7 +103,7 @@ export const useTranslationSettings = (): UseTranslationSettings => {
             if (effectiveDefaultProviderId && providers.length > 0) {
                 const selectedProvider = providers.find(p => p.id === effectiveDefaultProviderId);
                 if (!selectedProvider || !selectedProvider.model || selectedProvider.model.length === 0) {
-                    message.error("Please add at least one model to the selected provider before saving.");
+                    showNotice({ type: 'error', title: "Please add at least one model to the selected provider before saving." });
                     return;
                 }
             }
@@ -108,13 +115,13 @@ export const useTranslationSettings = (): UseTranslationSettings => {
                 default_source_language: defaultSourceLanguage,
                 default_target_language: defaultTargetLanguage,
             });
-            
+
             closeSettings();
             if (!autoSelect) {
-                message.success('Settings saved!');
+                showNotice({ type: 'success', title: 'Settings saved!' });
             }
-        } catch (error) {
-            message.error(`Save failed: ${error}`);
+        } catch (error: any) {
+            showNotice({ type: 'error', title: `Save failed: ${error?.message ?? String(error)}` });
         }
     }, [providers, defaultProviderId, defaultOcrLanguage, defaultSourceLanguage, defaultTargetLanguage, closeSettings]);
 
@@ -137,5 +144,8 @@ export const useTranslationSettings = (): UseTranslationSettings => {
 
         loadSettings,
         saveSettings,
+
+        notice, 
+        dismissNotice,
     };
 }

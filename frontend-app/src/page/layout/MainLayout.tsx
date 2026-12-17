@@ -25,7 +25,7 @@ import "@/assets/scss/layout/main.scss";
 /**
  * Component
  */
-import { AdvancedSettingsModal } from '@/components/translation/AdvancedSettingsModal';
+import { AdvancedSettingsModal } from '@/components/header/AdvancedSettingsModal';
 
 /**
  * Hook
@@ -100,7 +100,9 @@ const MainLayout: React.FC<{ children: React.ReactNode }> = ({ children }) => {
                             defaultProviderId,
                             onDefaultProviderChange: setDefaultProviderId,
                             onProvidersChange: setProviders,
-                        }}>
+                        }}
+                        notice={settings.notice}
+                        dismissNotice={settings.dismissNotice}>
                     </AdvancedSettingsModal>
                 </ConfigProvider>
             </SettingsContext.Provider>

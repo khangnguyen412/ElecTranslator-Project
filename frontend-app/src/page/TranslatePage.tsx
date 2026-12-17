@@ -4,7 +4,7 @@ import React, { useEffect } from 'react';
 /**
  * Ant Design
  */
-import { Row, Col } from 'antd';
+import { Row, Col, Alert } from 'antd';
 
 /**
  * Styles
@@ -20,22 +20,22 @@ import { ResultCard } from '@/components/translation/ResultCard';
 import { OptionsPanel } from '@/components/translation/OptionsPanel';
 
 /**
- * Hook
- */
-import { useTranslation } from '@/hook/useTranslation';
-
-/**
  * Config
  */
 import { getLangNameByLang } from "@/config/language.config";
 
-const TranslationPage: React.FC = () => {
 
+/**
+ * Hook
+ */
+import { useTranslation } from '@/hook/useTranslation';
+
+const TranslationPage: React.FC = () => {
 
     /**
      * Hook
      */
-    const { defaultSourceLanguage, defaultTargetLanguage, defaultProviderId, providers } = useAppSettings();
+    const { defaultSourceLanguage, defaultTargetLanguage, defaultProviderId, providers, notice: settingsNotice, dismissNotice: dismissSettingNotice } = useAppSettings();
     const defaultProvider = providers.find(p => p.id === defaultProviderId);
     const modelOptions = (defaultProvider?.model || []).map(m => ({ label: m, value: m, }));
     const translation = useTranslation({ providers, defaultProviderId, modelOptions })
@@ -60,6 +60,16 @@ const TranslationPage: React.FC = () => {
     return (
         <React.Fragment>
             <Row className="translation-page-content" gutter={[24, 24]}>
+                {translation.notice && (
+                    <Col span={24}>
+                        <Alert type={translation.notice.type} title={translation.notice.title} showIcon closable={{ onClose: translation.dismissNotice }} />
+                    </Col>
+                )}
+                {settingsNotice && (
+                    <Col span={24}>
+                        <Alert type={settingsNotice.type} title={settingsNotice.title} showIcon closable={{ onClose: dismissSettingNotice }} />
+                    </Col>
+                )}
                 <Col span={24} lg={{ span: 16, order: 1 }} md={{ order: 2 }} xs={{ order: 2 }}>
                     <Row className="translation-row-full" gutter={[0, 16]}>
                         {/* Input OCR */}

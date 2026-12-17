@@ -6,7 +6,7 @@ import type { RouteObject } from "react-router-dom";
 
 const LoadingPage = lazy(() => import('@/page/CheckingPage'));
 const TranslationPage = lazy(() => import('@/page/TranslatePage'));
-const OverlayTranslationPage = lazy(() => import('@/page/Overlay'));
+const OverlayPage = lazy(() => import('@/page/OverlayPage'));
 const MainLayout = lazy(() => import('@/page/layout/MainLayout'));
 
 export const routes: RouteObject[] = [
@@ -34,7 +34,7 @@ export const routes: RouteObject[] = [
         path: '/overlay',
         element: (
             <Suspense>
-                <OverlayTranslationPage />
+                <OverlayPage />
             </Suspense>
         ),
     },

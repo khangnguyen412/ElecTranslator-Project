@@ -4,7 +4,6 @@ import { useState, useEffect, useRef, useCallback } from 'react';
 /**
  * Antd
  */
-import { message } from 'antd';
 import type { SelectProps } from 'antd';
 
 /**
@@ -20,6 +19,12 @@ import type { AppDispatch } from '@/redux/store';
  */
 import { getLangNameByLang, getLangCodeByLang, getOcrCodeByLang } from '@/config/language.config';
 import { SOURCE_LANG_OPTIONS, SOURCE_LANG_OPTIONS_AI, TARGET_LANG_OPTIONS, MODE_OPTIONS, CATEGORY_OPTIONS, TONE_OPTIONS } from '@/config/translationOptions.config';
+
+/**
+ * Hook
+ */
+import { useNotice } from './useNotice';
+import type { Notice } from '@/hook/useNotice';
 
 /**
  * Type
@@ -69,6 +74,8 @@ interface UseTranslation {
     targetLangConfig: SelectProps<any>;
     categoryConfig: SelectProps<any>;
     toneConfig: SelectProps<any>;
+    notice: Notice | null;
+    dismissNotice: () => void;
 }
 
 export const useTranslation = (providerInfo?: ProviderInfo): UseTranslation => {
@@ -85,6 +92,7 @@ export const useTranslation = (providerInfo?: ProviderInfo): UseTranslation => {
     const [targetLang, setTargetLang] = useState<string | undefined>(undefined);
     const [category, setCategory] = useState<string | undefined>('default');
     const [tone, setTone] = useState<TranslateParams['tone'] | undefined>(undefined);
+    const { notice, showNotice, dismissNotice } = useNotice();
 
     /**
      * Hook
@@ -105,7 +113,7 @@ export const useTranslation = (providerInfo?: ProviderInfo): UseTranslation => {
      */
     const handleCopyToClipboard = useCallback((text: string, type: 'ocr' | 'translated') => {
         navigator.clipboard.writeText(text);
-        message.success(`Copied ${type === 'ocr' ? 'original text' : 'translated text'}`);
+        showNotice({ type: 'success', title: `Copied ${type === 'ocr' ? 'original text' : 'translated text'}` });
     }, []);
 
     /**
@@ -163,9 +171,9 @@ export const useTranslation = (providerInfo?: ProviderInfo): UseTranslation => {
                 { text: sourceText || '', type: 'source' },
                 { text: response.translated_text || '', type: 'translated' },
             ]);
-            message.success('Translation successful!');
+            showNotice({ type: 'success', title: 'Translation successful!' });
         } catch (err: any) {
-            message.error(`Translation failed: ${err.message}`);
+            showNotice({ type: 'error', title: err.message || String(err?.error ?? err) || 'Translation failed'});
             console.error(err);
             await window.electronAPI.overlay.showText('Translation Failed', [
                 { text: err.message || '', type: 'error' },
@@ -235,11 +243,11 @@ export const useTranslation = (providerInfo?: ProviderInfo): UseTranslation => {
                 { text: ocrResult.data.source_text || '', type: 'source' },
                 { text: response.translated_text || '', type: 'translated' },
             ]);
-            message.success('Translation successful!');
+            showNotice({ type: 'success', title: 'Translation successful!' });
         } catch (err: any) {
-            message.error(`Translation failed: ${err.message}`);
+            showNotice({ type: 'error', title: err.message || String(err?.error ?? err) || 'Translation failed' });
             await window.electronAPI.overlay.showText('Translation Failed', [
-                { text: err.message || '', type: 'error' },
+                { text: err.message || String(err?.error ?? err) || 'Translation failed', type: 'error' },
             ]);
         } finally {
             setTranslatingOCR(false);
@@ -331,5 +339,6 @@ export const useTranslation = (providerInfo?: ProviderInfo): UseTranslation => {
         setSourceText, setMode, setModel, setSourceLang, setTargetLang, setCategory, setTone,
         handleTranslate, handleTranslateOCR, handleClear, handleCopyToClipboard,
         modeConfig, modelConfig, sourceLangConfig, targetLangConfig, categoryConfig, toneConfig,
+        notice, dismissNotice,
     }
 }

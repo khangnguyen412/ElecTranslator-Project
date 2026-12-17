@@ -8,8 +8,13 @@ import React, { useState } from 'react';
 /**
  * Ant Design
  */
-import { Modal, Button, Input, Select, Card, Row, Col, Typography, Space, Tag } from 'antd';
+import { Modal, Button, Input, Select, Card, Row, Col, Typography, Space, Tag, Alert } from 'antd';
 import { PlusOutlined, KeyOutlined, LinkOutlined, CloudOutlined, LaptopOutlined, CloseOutlined } from '@ant-design/icons';
+
+/**
+ * Hook
+ */
+import type { Notice } from "@/hook/useNotice";
 
 /**
  * Type
@@ -37,10 +42,11 @@ interface AdvancedSettingsModalProps {
     onSave: () => void;
     languageDefaults: LanguageDefaults;
     providerSettings: ProviderSettings;
-
+    notice?: Notice | null;
+    dismissNotice: () => void;
 }
 
-export const AdvancedSettingsModal: React.FC<AdvancedSettingsModalProps> = ({ open, onCancel, onSave, languageDefaults, providerSettings, }) => {
+export const AdvancedSettingsModal: React.FC<AdvancedSettingsModalProps> = ({ open, onCancel, onSave, languageDefaults, providerSettings, notice, dismissNotice }) => {
     const {
         ocr: defaultOcrLanguage,
         source: defaultSourceLanguage,
@@ -207,12 +213,9 @@ export const AdvancedSettingsModal: React.FC<AdvancedSettingsModalProps> = ({ op
                                                         setProviders(newList);
                                                     }
                                                     setNewModelInput(prev => ({ ...prev, [provider.id]: '' }));
-                                                }}
-                                            />
-                                            <Button
-                                                size="small"
-                                                type="primary"
-                                                icon={<PlusOutlined />}
+                                                }}>
+                                            </Input>
+                                            <Button size="small" type="primary" icon={<PlusOutlined />}
                                                 onClick={() => {
                                                     const val = (newModelInput[provider.id] || '').trim();
                                                     if (val) {
@@ -224,8 +227,7 @@ export const AdvancedSettingsModal: React.FC<AdvancedSettingsModalProps> = ({ op
                                                         setProviders(newList);
                                                     }
                                                     setNewModelInput(prev => ({ ...prev, [provider.id]: '' }));
-                                                }}
-                                            >Add</Button>
+                                                }}>Add</Button>
                                         </div>
                                     </Col>
                                 </Row>
@@ -235,6 +237,10 @@ export const AdvancedSettingsModal: React.FC<AdvancedSettingsModalProps> = ({ op
                 </Card>
 
             </div>
+
+            {notice && (
+                <Alert type={notice.type} title={notice.title} showIcon closable={{ onClose: dismissNotice }} style={{ marginBottom: 12 }} />
+            )}
         </Modal>
     )
 }
